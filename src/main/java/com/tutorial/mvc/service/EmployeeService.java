@@ -4,7 +4,10 @@ import com.tutorial.mvc.dto.EmployeeRequest;
 import com.tutorial.mvc.dto.EmployeeResponse;
 import com.tutorial.mvc.exception.EmployeeNotFoundException;
 import com.tutorial.mvc.model.Employee;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
+import org.springframework.web.bind.annotation.ExceptionHandler;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -15,12 +18,11 @@ public class EmployeeService {
     private final Map<Integer, Employee> db = new HashMap<>();
 
     public EmployeeResponse getEmployee(int id) {
-
+        if(!db.containsKey(id)){
+            throw new EmployeeNotFoundException("Employee does not exist with given id.  First create the employee in db.");
+        }
         Employee employee = db.get(id);
 
-        if(employee == null) {
-            throw new RuntimeException("Employee not found");
-        }
 
         return new EmployeeResponse(
                 employee.getId(),
@@ -49,4 +51,5 @@ public class EmployeeService {
                 employee.getSalary()
         );
     }
+
 }
